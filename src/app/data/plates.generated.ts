@@ -2,8 +2,10 @@
 // Run `npm run plates` after changing anything in assets-src/projects.
 
 export const plateCounts: Record<string, number> = {
+  'avalon': 1,
   'booking-app': 4,
   'brb': 1,
+  'dve-preko-okeana': 2,
   'elevator-2d': 2,
   'elevator-3d': 2,
   'event-day': 2,
@@ -14,4 +16,22 @@ export const plateCounts: Record<string, number> = {
   'travel-vista': 4,
   'unity-2d': 3,
   'unity-3d': 3,
+};
+
+/** Pixel size of each plate's uncropped lightbox rendition, in plate order. */
+export const fullSizes: Record<string, [number, number][]> = {
+  'avalon': [[1624,1596]],
+  'booking-app': [[1917,1004],[1915,1004],[1916,1005],[1918,1007]],
+  'brb': [[2409,1596]],
+  'dve-preko-okeana': [[1624,1596],[1624,1596]],
+  'elevator-2d': [[1918,1078],[1919,1079]],
+  'elevator-3d': [[1272,741],[1272,740]],
+  'event-day': [[1467,940],[1025,940]],
+  'jutjubic': [[1916,954],[1909,952],[1907,954],[1914,953]],
+  'shelvio': [[1904,1408],[1919,958],[1919,958],[1919,958]],
+  'teodity-market': [[1900,952],[1901,952],[1898,955],[1895,953]],
+  'tourflo': [[1913,953],[1911,949],[1911,951],[1911,949],[1913,952]],
+  'travel-vista': [[1908,939],[1912,943],[1907,940],[1264,983]],
+  'unity-2d': [[1911,866],[1909,863],[1911,869]],
+  'unity-3d': [[1557,871],[1557,862],[1555,870]],
 };

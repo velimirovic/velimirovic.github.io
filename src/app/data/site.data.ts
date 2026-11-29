@@ -48,8 +48,19 @@ export const site = {
   /** Hero. The cobalt slash is appended to the first line by the template. */
   heroLines: ['Backend', 'full-stack', 'engineer'],
 
-  // 3 — a date on its own read like a deadline; this says the same thing as a sentence.
-  heroMeta: ['B.Sc. Electrical & Computer', 'Engineering — FTN, 2026', 'Looking for my first role'],
+  // Where things stand now: the internship, the master's, and when a new role can start.
+  // Kept in step with the Experience and Education sections of the CV.
+  heroMeta: [
+    'Web intern, Synechron — 2026',
+    'M.Sc. student, FTN Novi Sad',
+    'Available from 01.01.2027',
+  ],
+
+  /** Meta description for the home page; the project count comes from the data. */
+  description: (projects: number) =>
+    `Backend and full-stack engineer in Novi Sad. ${projects} projects, including a thesis that ` +
+    'runs as five microservices in three languages. Web intern at Synechron, available from ' +
+    'January 2027.',
 
   /**
    * About the person, not the work — the projects are already on the page and do not need
@@ -57,8 +68,9 @@ export const site = {
    * and a spec sheet, and anything longer makes the section the tallest thing on the page.
    */
   aboutText: [
-    'I am from Novi Sad and I have just finished a degree in electrical and computer ' +
-      'engineering at the Faculty of Technical Sciences. Before that, four years at the ' +
+    'I am from Novi Sad. I finished a degree in electrical and computer engineering at the ' +
+      "Faculty of Technical Sciences in 2026 and I am now in the first year of the master's " +
+      'there, alongside a web internship at Synechron. Before that, four years at the ' +
       'Mihajlo Pupin technical school, where I found out that a computer is something you ' +
       'can take apart rather than only use.',
     'I work in an organised way and I finish what I take on. Most of my projects were team ' +
@@ -67,12 +79,14 @@ export const site = {
       'rather ask an obvious question early than guess and rebuild later.',
   ],
 
-  // Six rows, not eight. Education is one line rather than two, and the availability date is
-  // already in the hero — repeating it just made the block taller on a phone.
+  // Seven rows. Education is one line per degree, and the availability date is already in
+  // the hero — repeating it just made the block taller on a phone.
   aboutSpecs: [
+    { label: 'NOW', value: 'Web intern, Synechron · Oct–Dec 2026' },
     { label: 'WORKS IN', value: 'C# · Java · Go · Python · C++' },
     { label: 'RUNS ON', value: 'Docker · PostgreSQL · Redis · RabbitMQ' },
     { label: 'FRONT END', value: 'Angular · React · TypeScript' },
+    { label: 'STUDIES', value: 'M.Sc. Computer Science & Automation, FTN' },
     { label: 'STUDIED', value: 'B.Sc. Electrical & Computer Eng., FTN 2026' },
     { label: 'SPEAKS', value: 'Serbian · English' },
     { label: 'MENSA', value: 'Member since 17' },

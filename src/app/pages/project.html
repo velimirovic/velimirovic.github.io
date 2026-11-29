@@ -1,11 +1,32 @@
 @if (project(); as p) {
   <app-header-strip>
-    <a left class="nav-link" routerLink="/" fragment="index">← Index</a>
-    <span right>{{ p.number }} / 12</span>
+    <a left class="nav-link" routerLink="/" fragment="index">← All projects</a>
+    <span right>{{ p.number }} / {{ total }}</span>
   </app-header-strip>
+
+  <!-- Every project one click away, the current one filled. -->
+  <nav class="jump pad" aria-label="Projects">
+    <ol class="jump__list">
+      @for (item of projects; track item.id) {
+        <li>
+          <a
+            class="jump__item"
+            [class.jump__item--on]="item.id === p.id"
+            [routerLink]="['/projects', item.id]"
+            [attr.aria-current]="item.id === p.id ? 'page' : null"
+            [title]="item.titleLines.join(' ')"
+          >
+            {{ item.number }}
+            <span class="jump__name">{{ item.titleLines.join(' ') }}</span>
+          </a>
+        </li>
+      }
+    </ol>
+  </nav>
 
   <section class="head pad" id="main">
     <div>
+      <p class="kicker">{{ p.number }} · {{ p.tag }}</p>
       <h1 class="title">
         @for (line of p.titleLines; track $index; let last = $last) {
           <span class="title__line" [class.cobalt]="last && p.titleLines.length > 1">{{ line }}</span>
@@ -32,22 +53,39 @@
 
   <div class="rule foot-rule"></div>
   <nav class="foot pad" aria-label="Other projects">
-    @if (prev(); as prevProject) {
-      <a class="nav-link" [routerLink]="['/projects', prevProject.id]">
-        ← {{ prevProject.number }} {{ prevProject.titleLines.join(' ') }}
-      </a>
-    } @else {
-      <span></span>
-    }
     @if (next(); as nextProject) {
-      <a class="nav-link foot__next" [routerLink]="['/projects', nextProject.id]">
-        {{ nextProject.number }} {{ nextProject.titleLines.join(' ') }} →
+      <a class="next nav-link" [routerLink]="['/projects', nextProject.id]">
+        <span class="next__text">
+          <span class="next__kicker">Next · {{ nextProject.number }} / {{ total }}</span>
+          <span class="next__title">
+            {{ nextProject.titleLines.join(' ') }} <span class="next__arrow" aria-hidden="true">→</span>
+          </span>
+          <span class="next__lead">{{ nextProject.lead }}</span>
+        </span>
+        <img
+          class="next__img"
+          [src]="'assets/projects/' + nextProject.id + '/1-16x10-800.webp'"
+          alt=""
+          width="800"
+          height="500"
+          loading="lazy"
+          decoding="async"
+        />
       </a>
     }
+
+    <div class="foot__row">
+      @if (prev(); as prevProject) {
+        <a class="nav-link foot__prev" [routerLink]="['/projects', prevProject.id]">
+          ← {{ prevProject.number }} {{ prevProject.titleLines.join(' ') }}
+        </a>
+      }
+      <span class="foot__hint" aria-hidden="true">← → keys move between projects</span>
+    </div>
   </nav>
 } @else {
   <app-header-strip>
-    <a left class="nav-link" routerLink="/">← Index</a>
+    <a left class="nav-link" routerLink="/">← All projects</a>
     <span right>404</span>
   </app-header-strip>
 

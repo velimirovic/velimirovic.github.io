@@ -1,6 +1,10 @@
 /**
- * Renders cv/cv.html to a print-ready PDF using the installed Chrome, then copies it into
- * public/assets so the portfolio and the CV never drift apart.
+ * Renders public/assets/Marko_Velimirovic_CV.html to a print-ready PDF using the installed
+ * Chrome, writing it straight to the file the site links to.
+ *
+ * The PDF's name is read from `cv:` in src/app/data/site.data.ts rather than repeated here,
+ * so renaming it there (to bust a CDN cache, say) is the only change needed — the next
+ * `npm run cv` writes the file the site actually serves.
  *
  * Chrome is used rather than a PDF library because the CV is laid out in CSS and Chrome is
  * the same engine that renders it in a browser — what you preview is what gets printed. The
@@ -8,11 +12,13 @@
  *
  * Run with `npm run cv`.
  */
-import { access, copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { access, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { cvPath } from './cv-path.mjs';
 
 const run = promisify(execFile);
 
@@ -20,11 +26,10 @@ const run = promisify(execFile);
 const BORN = '2003-12-21';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const source = join(root, 'cv', 'cv.html');
+const source = join(root, 'public', 'assets', 'Marko_Velimirovic_CV.html');
 /** Rendered from `source` with the age filled in; deleted once Chrome is done with it. */
-const staged = join(root, 'cv', '.cv.staged.html');
-const output = join(root, 'cv', 'Marko_Velimirovic_CV.pdf');
-const published = join(root, 'public', 'assets', 'Marko_Velimirovic_CV.pdf');
+const staged = join(tmpdir(), `cv-staged-${process.pid}.html`);
+const output = join(root, 'public', cvPath);
 
 const CANDIDATES = [
   process.env['CHROME_PATH'],
@@ -46,7 +51,7 @@ async function findBrowser() {
     }
   }
   throw new Error(
-    `No Chrome or Edge found. Set CHROME_PATH to the executable, or open cv/cv.html and print to PDF.`,
+    `No Chrome or Edge found. Set CHROME_PATH to the executable, or open public/assets/Marko_Velimirovic_CV.html and print to PDF.`,
   );
 }
 
@@ -60,15 +65,11 @@ function ageFrom(iso, today = new Date()) {
   return beforeBirthday ? age - 1 : age;
 }
 
-// The age is written into the HTML between markers rather than typed in, so it cannot go
-// stale between now and the next birthday.
+// If the HTML carries an age between <!--AGE--> markers, it is filled in here rather than
+// typed, so it cannot go stale between now and the next birthday. The marker is optional.
 const html = await readFile(source, 'utf8');
 const age = ageFrom(BORN);
 const filled = html.replace(/<!--AGE-->.*?<!--\/AGE-->/s, `<!--AGE-->${age}<!--/AGE-->`);
-
-if (filled === html && !html.includes(`<!--AGE-->${age}<!--/AGE-->`)) {
-  throw new Error('Could not find the <!--AGE--> marker in cv/cv.html');
-}
 
 await writeFile(staged, filled, 'utf8');
 
@@ -85,9 +86,6 @@ await run(browser, [
 
 await rm(staged, { force: true });
 
-await mkdir(dirname(published), { recursive: true });
-await copyFile(output, published);
-
 const { size } = await stat(output);
 
 // One page is the target for a CV with under three years of experience, and it is easy to
@@ -97,13 +95,13 @@ const pdf = await readFile(output, 'latin1');
 const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
 
 console.log(
-  `Wrote cv/Marko_Velimirovic_CV.pdf (${Math.round(size / 1024)} KB, ${pages} page${pages === 1 ? '' : 's'}, age ${age}) and copied it to public/assets.`,
+  `Wrote public/${cvPath} (${Math.round(size / 1024)} KB, ${pages} page${pages === 1 ? '' : 's'}).`,
 );
 
 if (pages > 1) {
   console.warn(
     `
-  Warning: the CV spilled onto ${pages} pages. Cut a bullet or a skills line in cv/cv.html.`,
+  Warning: the CV spilled onto ${pages} pages. Cut a bullet or a skills line in public/assets/Marko_Velimirovic_CV.html.`,
   );
   process.exitCode = 1;
 }

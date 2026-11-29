@@ -228,7 +228,7 @@
 // Capped rather than run to the full content width — a full-bleed 16:9 plate on a wide
 // screen swallows everything around it. app-plate-grid centres itself inside this.
 .plates {
-  --plate-max: 860px;
+  --plate-max: 1040px;
   padding-top: var(--plates-top);
   padding-bottom: var(--plates-bottom);
 }
@@ -241,14 +241,25 @@
 
 .idx {
   display: grid;
-  grid-template-columns: 70px 1fr auto;
+  // Fixed outer columns, so every row's lead starts at the same x.
+  grid-template-columns: 70px minmax(0, 1.1fr) minmax(0, 1fr) 210px;
   gap: 20px;
   align-items: baseline;
-  padding: 12px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--hairline);
   font-family: var(--font-display);
   font-size: 12px;
   text-transform: uppercase;
+
+  &:hover {
+    .idx__title {
+      transform: translateX(10px);
+    }
+
+    .idx__lead {
+      color: var(--ink);
+    }
+  }
 }
 
 .idx__num {
@@ -260,6 +271,73 @@
   font-weight: 700;
   letter-spacing: -0.05em;
   text-transform: none;
+  transition: transform 0.2s ease;
+}
+
+// One line of what the project is, so the list says more than names.
+.idx__lead {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.35;
+  text-transform: none;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.idx__tag {
+  text-align: right;
+}
+
+// Phone-only; a wide screen gets the preview that follows the pointer instead.
+.idx__thumb {
+  display: none;
+}
+
+// ── Pointer preview ─────────────────────────────────────────────
+.peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 300px;
+  aspect-ratio: 16 / 10;
+  border: 2px solid var(--cobalt);
+  background: var(--hairline);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: transform;
+
+  &.peek--on {
+    opacity: 1;
+  }
+}
+
+.peek__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+
+  &.peek__img--on {
+    opacity: 1;
+  }
+}
+
+// No hover, no preview.
+@media (hover: none), (max-width: 820px) {
+  .peek {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idx__title,
+  .peek {
+    transition: none;
+  }
 }
 
 // ── Contact ─────────────────────────────────────────────────────
@@ -364,14 +442,39 @@
   }
 
   .idx {
-    grid-template-columns: 40px 1fr;
-    gap: 0 14px;
+    grid-template-columns: 30px minmax(0, 1fr) 96px;
+    gap: 0 12px;
+    align-items: center;
     padding: 12px 0;
+
+    &:hover .idx__title {
+      transform: none;
+    }
+  }
+
+  .idx__num {
+    grid-row: 1 / 3;
+    align-self: start;
+    padding-top: 4px;
+  }
+
+  .idx__lead {
+    display: none;
   }
 
   .idx__tag {
     grid-column: 2;
     margin-top: 4px;
+    text-align: left;
     color: var(--muted);
+  }
+
+  .idx__thumb {
+    display: block;
+    grid-column: 3;
+    grid-row: 1 / 3;
+    width: 96px;
+    height: auto;
+    border: 1px solid var(--cobalt);
   }
 }

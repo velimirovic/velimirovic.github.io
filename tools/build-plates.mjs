@@ -8,8 +8,10 @@
  * fills a real 16:9 plate and keeps the whole UI readable.
  *
  * Reads assets-src/projects/<id>/*.png|jpg, writes
- * public/assets/projects/<id>/<n>-16x9.webp and <n>-16x10.webp, plus a manifest listing
- * how many plates each project ended up with.
+ * public/assets/projects/<id>/<n>-16x9.webp and <n>-16x10.webp (the cropped plates on the
+ * page), <n>-full.webp (the uncropped, larger image the lightbox opens), og.jpg (the share
+ * card for the project's link — JPEG because not every link preview reads WebP), plus a
+ * manifest listing each project's plates and the size of their full renditions.
  *
  * Run with `npm run plates`.
  */
@@ -30,6 +32,11 @@ const PLATE_WIDTH = 1600;
 const NARROW_WIDTH = 800;
 const RATIOS = { '16x9': 16 / 9, '16x10': 16 / 10 };
 const QUALITY = 82;
+/** The lightbox rendition is never cropped; this only caps its longer side. */
+const FULL_MAX = 2400;
+/** Phone captures in the lightbox are set at this height, side by side. */
+const FULL_PHONE_HEIGHT = 1500;
+const FULL_QUALITY = 86;
 
 /** Below this the image is treated as a phone capture and grouped with its neighbours. */
 const PORTRAIT_MAX_RATIO = 1.0;
@@ -109,7 +116,65 @@ async function composePhonePlate(buffers, ratio) {
     .toBuffer();
 }
 
+/** The single capture at full size, uncropped. */
+async function fullSingle(buffer) {
+  const data = await sharp(buffer)
+    .resize(FULL_MAX, FULL_MAX, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: FULL_QUALITY })
+    .toBuffer();
+  const meta = await sharp(data).metadata();
+  return { data, width: meta.width ?? 0, height: meta.height ?? 0 };
+}
+
+/** Phone captures side by side at their own ratio, on the page ground. */
+async function fullPhones(buffers) {
+  const gutter = 48;
+  const margin = 48;
+  const phones = [];
+  for (const buffer of buffers) {
+    const data = await sharp(buffer)
+      .resize({ height: FULL_PHONE_HEIGHT, withoutEnlargement: true })
+      .png()
+      .toBuffer();
+    const meta = await sharp(data).metadata();
+    phones.push({ data, width: meta.width ?? 0, height: meta.height ?? 0 });
+  }
+  const height = Math.max(...phones.map((p) => p.height)) + margin * 2;
+  const width =
+    phones.reduce((sum, p) => sum + p.width, 0) + gutter * (phones.length - 1) + margin * 2;
+
+  let left = margin;
+  const composites = phones.map((phone) => {
+    const item = { input: phone.data, left, top: Math.round((height - phone.height) / 2) };
+    left += phone.width + gutter;
+    return item;
+  });
+
+  const data = await sharp({ create: { width, height, channels: 4, background: GROUND } })
+    .composite(composites)
+    .webp({ quality: FULL_QUALITY })
+    .toBuffer();
+  return { data, width, height };
+}
+
+/**
+ * Splits a run of phone captures into plates of at most PHONES_PER_PLATE, as evenly as
+ * possible: four become two and two rather than three and a lonely one.
+ */
+function splitPhones(run) {
+  const plates = Math.ceil(run.length / PHONES_PER_PLATE);
+  const groups = [];
+  let start = 0;
+  for (let i = 0; i < plates; i++) {
+    const size = Math.ceil((run.length - start) / (plates - i));
+    groups.push({ kind: 'phones', buffers: run.slice(start, start + size) });
+    start += size;
+  }
+  return groups;
+}
+
 const manifest = {};
+const sizes = {};
 let plateCount = 0;
 
 for (const id of (await readdir(source, { withFileTypes: true }))
@@ -130,24 +195,27 @@ for (const id of (await readdir(source, { withFileTypes: true }))
 
     if (ratio <= PORTRAIT_MAX_RATIO) {
       phoneRun.push(buffer);
-      if (phoneRun.length === PHONES_PER_PLATE) {
-        groups.push({ kind: 'phones', buffers: phoneRun });
-        phoneRun = [];
-      }
     } else {
       if (phoneRun.length) {
-        groups.push({ kind: 'phones', buffers: phoneRun });
+        groups.push(...splitPhones(phoneRun));
         phoneRun = [];
       }
       groups.push({ kind: 'single', buffer });
     }
   }
-  if (phoneRun.length) groups.push({ kind: 'phones', buffers: phoneRun });
+  if (phoneRun.length) groups.push(...splitPhones(phoneRun));
 
   const outDir = join(outRoot, id);
   await mkdir(outDir, { recursive: true });
 
+  sizes[id] = [];
   for (const [index, group] of groups.entries()) {
+    const full =
+      group.kind === 'phones' ? await fullPhones(group.buffers) : await fullSingle(group.buffer);
+    await writeFile(join(outDir, `${index + 1}-full.webp`), full.data);
+    sizes[id].push([full.width, full.height]);
+    plateCount++;
+
     for (const [name, ratio] of Object.entries(RATIOS)) {
       const plate =
         group.kind === 'phones'
@@ -166,6 +234,13 @@ for (const id of (await readdir(source, { withFileTypes: true }))
     }
   }
 
+  // Share card for the project's link: the first plate at the 1200×630 link previews use.
+  await sharp(join(outDir, '1-16x9.webp'))
+    .resize(1200, 630, { fit: 'cover' })
+    .flatten({ background: GROUND })
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(join(outDir, 'og.jpg'));
+
   manifest[id] = groups.length;
   console.log(`${id.padEnd(16)} ${files.length} shots -> ${groups.length} plates`);
 }
@@ -180,6 +255,13 @@ const generated = [
   ...Object.entries(manifest)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([id, count]) => `  '${id}': ${count},`),
+  '};',
+  '',
+  "/** Pixel size of each plate's uncropped lightbox rendition, in plate order. */",
+  'export const fullSizes: Record<string, [number, number][]> = {',
+  ...Object.entries(sizes)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, list]) => `  '${id}': ${JSON.stringify(list)},`),
   '};',
   '',
 ].join('\n');

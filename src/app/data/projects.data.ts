@@ -1,9 +1,10 @@
 import { Project } from './types';
 
 /**
- * The twelve entries, in the order the design's index runs: the thesis is 01 and gets the
- * block on the home page, 02–12 fill the index list. Every one of them also has its own
- * detail route.
+ * Every project, in the order the index runs: the thesis comes first and gets the block on
+ * the home page, the rest fill the index list. Every one of them also has its own detail
+ * route. Numbers are not stored — they are the position in this list, so inserting a
+ * project renumbers everything after it and every "/ N" on the site follows.
  *
  * `lead` is the one line under the title on the detail page and must stay short — it is set
  * at display size. `description` is the body copy below it: one short paragraph, or two for
@@ -12,10 +13,9 @@ import { Project } from './types';
  * Plate counts are not stored here — they come from plates.generated.ts, which
  * `npm run plates` rewrites from what is actually on disk.
  */
-export const projects: Project[] = [
+const entries: Omit<Project, 'number'>[] = [
   {
     id: 'shelvio',
-    number: '01',
     titleLines: ['Shelvio'],
     tag: 'thesis',
     lead: 'Films, series, books — and a recommender that argues its case.',
@@ -52,8 +52,68 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'dve-preko-okeana',
+    titleLines: ['Dve preko', 'okeana'],
+    tag: 'live · private social app',
+    lead: 'A private travel diary for twins spending a summer in America.',
+    description: [
+      'A small private social network for twin sisters going on Work & Travel to Ocean ' +
+        'City, Maryland. They post photos with a place and a caption and tick off a list of ' +
+        'tasks set before the trip; family follow along on a shared guest account, on a map ' +
+        'and by email. Every post shows its time on both sides of the ocean.',
+      'One Cloudflare Worker serves both the Angular PWA and a Hono API, so there is no CORS ' +
+        'and the session cookie just works. Photos are converted to WebP in the browser before ' +
+        'upload and served from a private R2 bucket only after a session check. Notification ' +
+        "emails queue up within Resend's daily limit and retry on an hourly cron, and changing " +
+        'a password signs that account out of every device.',
+    ],
+    specs: [
+      { label: 'STACK', value: 'Angular PWA · Hono · Cloudflare Workers · D1 · R2' },
+      { label: 'ROLES', value: 'Two authors, a shared guest account, a hidden admin' },
+      { label: 'AUTH', value: 'PBKDF2, versioned JWT in an httpOnly cookie' },
+      { label: 'MAIL', value: 'Queued notifications, daily limit, hourly retry' },
+      { label: 'MAP', value: 'Leaflet with Photon geocoding' },
+      {
+        label: 'LIVE',
+        links: [{ label: 'dveprekookeana.com', href: 'https://dveprekookeana.com' }],
+      },
+      { label: 'SOURCE', value: 'Private repository' },
+    ],
+    captions: [
+      'Sign-in for each twin or a guest, and every post pinned on the map',
+      'The countdown to the trip, and a post with its time in Serbia and in the US',
+    ],
+  },
+  {
+    id: 'avalon',
+    titleLines: ['Avalon', 'Narrator'],
+    tag: 'live · board game helper',
+    lead: 'Nobody has to sit out the night to read the script.',
+    description: [
+      'Audio moderator for the board game The Resistance: Avalon, narrated in Serbian. Pick ' +
+        'the number of players and a role variant and it builds the night phase out of only ' +
+        'the steps those roles need, then plays it with an adjustable pause between steps — ' +
+        'so nobody has to keep their eyes open to read it out. Plain JavaScript with no build ' +
+        'step; it keeps the screen awake while it plays and remembers the last table.',
+    ],
+    specs: [
+      { label: 'PLAYS', value: '5–10 players, role variants per table size' },
+      { label: 'STACK', value: 'JavaScript · HTML · CSS, no framework' },
+      { label: 'NARRATES', value: 'An audio queue built from the chosen roles' },
+      { label: 'PHONE', value: 'Screen Wake Lock, Media Session controls' },
+      {
+        label: 'LIVE',
+        links: [{ label: 'velimirovic.github.io/luka-avalon', href: 'https://velimirovic.github.io/luka-avalon/' }],
+      },
+      {
+        label: 'SOURCE',
+        links: [{ label: 'github.com/velimirovic/luka-avalon', href: 'https://github.com/velimirovic/luka-avalon' }],
+      },
+    ],
+    captions: ['Setting up the table, and the night phase ready to play'],
+  },
+  {
     id: 'tourflo',
-    number: '02',
     titleLines: ['TourFlo'],
     tag: '7 microservices',
     lead: 'Seven services, five runtimes, one compose file.',
@@ -77,16 +137,15 @@ export const projects: Project[] = [
       },
     ],
     captions: [
+      'Discover and follow people, from the Neo4j followers service',
       'Tour catalogue served through the gateway',
-      'Tour detail with checkpoints',
-      'Blog service, backed by MongoDB',
-      'Social graph from the followers service',
-      'Cart and checkout',
+      'Walking a tour: position checked against its key points',
+      'Authoring a tour by placing key points on the map',
+      'User management for administrators',
     ],
   },
   {
     id: 'travel-vista',
-    number: '03',
     titleLines: ['Travel', 'Vista'],
     tag: 'live GPS',
     lead: 'Guides and tourists on the same map, live.',
@@ -110,15 +169,14 @@ export const projects: Project[] = [
       },
     ],
     captions: [
-      'Tour execution with live position on the map',
-      'Author tools for building a tour from checkpoints',
+      'Home page with live notifications for completed and purchased tours',
+      'Tourist profile, wallet and preferences',
       'Gamification — ranks, achievements and rewards',
       'Mobile views',
     ],
   },
   {
     id: 'event-day',
-    number: '04',
     titleLines: ['Event', 'Day'],
     tag: 'conference PWA',
     lead: 'A conference app that works when the venue Wi-Fi does not.',
@@ -144,7 +202,6 @@ export const projects: Project[] = [
   },
   {
     id: 'jutjubic',
-    number: '05',
     titleLines: ['Jutjubic'],
     tag: 'geo-tagged video',
     lead: 'Video with a location, and numbers to prove what gets watched.',
@@ -168,15 +225,14 @@ export const projects: Project[] = [
       },
     ],
     captions: [
+      'Most popular videos of the week, ranked by the ETL scoring',
       'Videos placed on the map',
-      'Video detail and playback',
-      'Upload with location',
-      'Popularity dashboard from the ETL output',
+      'A scheduled premiere that plays in sync for every viewer',
+      'Home feed with the weekly ranking and the latest uploads',
     ],
   },
   {
     id: 'teodity-market',
-    number: '06',
     titleLines: ['Teodity', 'Market'],
     tag: 'live auctions',
     lead: 'One catalogue, two ways to sell.',
@@ -198,11 +254,15 @@ export const projects: Project[] = [
         ],
       },
     ],
-    captions: ['Catalogue and search', 'Listing detail with bidding', 'Seller inventory', 'Listings on the map'],
+    captions: [
+      'Catalogue and search',
+      'Purchase history with completed and rejected orders',
+      'Profile with products and reviews',
+      'Sign-up as a buyer or a seller',
+    ],
   },
   {
     id: 'booking-app',
-    number: '07',
     titleLines: ['Booking', 'App'],
     tag: 'WPF desktop',
     lead: 'Four roles, one desktop app, and a DI container I wrote myself.',
@@ -221,11 +281,15 @@ export const projects: Project[] = [
         links: [{ label: 'github.com/velimirovic/booking-app', href: 'https://github.com/velimirovic/booking-app' }],
       },
     ],
-    captions: ['Accommodation search', 'Owner dashboard', 'Live tour tracking', 'Statistics and reports'],
+    captions: [
+      'Owner dashboard: accommodations, statistics and suggestions',
+      'Guest reviews, with a PDF report one click away',
+      'A forum per location, with owner and guest comments',
+      'Keyboard shortcuts for every screen of the dashboard',
+    ],
   },
   {
     id: 'brb',
-    number: '08',
     titleLines: ['Be Real', 'Bro'],
     tag: 'party game',
     lead: 'The only thing here that people who are not developers actually use.',
@@ -252,7 +316,6 @@ export const projects: Project[] = [
   },
   {
     id: 'unity-3d',
-    number: '09',
     titleLines: ['Unity 3D', 'Runner'],
     tag: 'Unity 6',
     lead: 'Collisions knock the character down, and it gets back up.',
@@ -276,7 +339,6 @@ export const projects: Project[] = [
   },
   {
     id: 'unity-2d',
-    number: '10',
     titleLines: ['Unity 2D', 'Platformer'],
     tag: 'Unity 6',
     lead: 'A knight, patrolling enemies, and a potion that lets you fly.',
@@ -300,7 +362,6 @@ export const projects: Project[] = [
   },
   {
     id: 'elevator-3d',
-    number: '11',
     titleLines: ['Elevator', '3D'],
     tag: 'OpenGL / C++',
     lead: 'No engine. Camera, lighting and picking written by hand.',
@@ -325,11 +386,10 @@ export const projects: Project[] = [
         ],
       },
     ],
-    captions: ['First-person view of the lit interior', 'The control panel, picked by raycast'],
+    captions: ['The control panel, picked by raycast', 'A floor landing with its number, under point lights'],
   },
   {
     id: 'elevator-2d',
-    number: '12',
     titleLines: ['Elevator', '2D'],
     tag: 'OpenGL / C++',
     lead: 'Request queue, door animation, and a font renderer built from nothing.',
@@ -357,6 +417,14 @@ export const projects: Project[] = [
     captions: ['The eight-floor shaft with the request queue', 'Doors opening as a person walks in'],
   },
 ];
+
+export const projects: Project[] = entries.map((project, i) => ({
+  ...project,
+  number: String(i + 1).padStart(2, '0'),
+}));
+
+/** How many projects there are, for every "/ N" on the site. */
+export const projectTotal = projects.length;
 
 /**
  * The thesis, which the home page treats differently from the rest. Looked up by id rather

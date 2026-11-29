@@ -64,7 +64,7 @@
 </section>
 
 <!-- ── Thesis ────────────────────────────────────────────────── -->
-<app-section-band [label]="thesis.number + ' / 12 — Thesis'" class="band-gap" />
+<app-section-band [label]="thesis.number + ' / ' + total + ' — Thesis'" class="band-gap" />
 
 <section class="block block--tight pad">
   <div>
@@ -88,17 +88,57 @@
 }
 
 <!-- ── Index ─────────────────────────────────────────────────── -->
-<app-section-band label="02 / 12 — Everything else" id="index" />
+<app-section-band [label]="indexLabel" id="index" />
 
-<nav class="index pad" aria-label="Projects">
+<!--
+  On a wide screen the first screenshot of whichever row is under the pointer follows it,
+  so the list can be skimmed by picture as well as by name. On a phone each row carries a
+  small thumbnail instead, since there is no hover.
+-->
+<nav
+  class="index pad"
+  aria-label="Projects"
+  (pointermove)="movePeek($event)"
+  (pointerleave)="peek.set(null)"
+>
   @for (project of projects; track project.id) {
-    <a class="idx nav-link" [routerLink]="['/projects', project.id]">
+    <a
+      class="idx nav-link"
+      [routerLink]="['/projects', project.id]"
+      (pointerenter)="showPeek(project.id, $event)"
+    >
       <span class="idx__num">{{ project.number }}</span>
       <span class="idx__title">{{ project.titleLines.join(' ') }}</span>
+      <span class="idx__lead">{{ project.lead }}</span>
       <span class="idx__tag">{{ project.tag }}</span>
+      <img
+        class="idx__thumb"
+        [src]="'assets/projects/' + project.id + '/1-16x10-800.webp'"
+        alt=""
+        width="800"
+        height="500"
+        loading="lazy"
+        decoding="async"
+      />
     </a>
   }
 </nav>
+
+<div class="peek" [class.peek--on]="peek()" aria-hidden="true" #peekEl>
+  @if (peekReady()) {
+    @for (project of projects; track project.id) {
+      <img
+        class="peek__img"
+        [class.peek__img--on]="peek() === project.id"
+        [src]="'assets/projects/' + project.id + '/1-16x10-800.webp'"
+        alt=""
+        width="800"
+        height="500"
+        decoding="async"
+      />
+    }
+  }
+</div>
 
 <!-- ── Contact ───────────────────────────────────────────────── -->
 <app-section-band label="Contact" class="band-gap" id="contact" />
@@ -125,7 +165,7 @@
         <dt>LINKEDIN</dt>
         <dd><a [href]="site.linkedin" target="_blank" rel="noopener">{{ site.linkedinLabel }}</a></dd>
       </div>
-      <div><dt>CV</dt><dd><a [href]="site.cv" target="_blank" rel="noopener">Marko_Velimirovic_CV_2026.pdf</a></dd></div>
+      <div><dt>CV</dt><dd><a [href]="site.cv" target="_blank" rel="noopener">{{ cvFile }}</a></dd></div>
     </dl>
   </div>
 

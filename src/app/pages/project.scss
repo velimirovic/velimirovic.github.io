@@ -2,6 +2,75 @@
   color: var(--cobalt);
 }
 
+// ── Project strip ───────────────────────────────────────────────
+// Every project as a numbered stop. Names unfold on hover on a wide screen; on a phone the
+// strip scrolls sideways and keeps the current one in view.
+.jump {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.jump__list {
+  // Positioned so the current item's offsetLeft is measured from the list, which the
+  // scroll-into-view in project.ts relies on.
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.jump__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 11px;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--cobalt);
+    border-color: var(--cobalt);
+  }
+}
+
+.jump__item--on,
+.jump__item--on:hover {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--ground);
+}
+
+// Only the current project shows its name; the rest show it on hover or focus.
+.jump__name {
+  display: none;
+}
+
+.jump__item--on .jump__name,
+.jump__item:hover .jump__name,
+.jump__item:focus-visible .jump__name {
+  display: inline;
+}
+
+.kicker {
+  margin-bottom: 14px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
 // ── Title + specs ───────────────────────────────────────────────
 .head {
   padding-top: var(--block-top);
@@ -48,11 +117,11 @@
 // ── Plates ──────────────────────────────────────────────────────
 // Same cap and centring as the home page.
 .plates {
-  --plate-max: 860px;
+  --plate-max: 1040px;
   padding-top: var(--plates-top);
 }
 
-// ── Prev / next ─────────────────────────────────────────────────
+// ── Next / prev ─────────────────────────────────────────────────
 .foot-rule {
   margin-top: var(--plates-bottom);
 }
@@ -60,29 +129,113 @@
 .foot {
   padding-top: var(--block-top);
   padding-bottom: var(--foot-bottom);
+}
+
+// The next project as a card: what it is, and its first screenshot.
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 40px;
+  align-items: center;
+  padding: 28px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: var(--ground);
+
+    .next__kicker,
+    .next__arrow {
+      color: var(--ground);
+    }
+
+    .next__arrow {
+      transform: translateX(8px);
+    }
+
+    .next__img {
+      border-color: var(--ground);
+    }
+  }
+}
+
+.next__text {
   display: flex;
-  justify-content: space-between;
-  gap: 24px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.next__kicker {
   font-family: var(--font-display);
-  font-size: clamp(15px, 2.4vw, 26px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+.next__title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 54px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
   text-transform: uppercase;
 }
 
-.foot__next {
-  text-align: right;
+.next__arrow {
+  display: inline-block;
   color: var(--cobalt);
+  transition: transform 0.2s ease;
+}
 
-  &:hover {
-    color: var(--ink);
+.next__lead {
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.next__img {
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--cobalt);
+}
+
+.foot__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin-top: 22px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.foot__hint {
+  color: var(--muted);
+}
+
+@media (hover: none) {
+  .foot__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next,
+  .next__arrow {
+    transition: none;
   }
 }
 
 // ── Phone ───────────────────────────────────────────────────────
 @media (max-width: 820px) {
-  .head,
-  .foot {
+  .head {
     display: block;
   }
 
@@ -95,13 +248,13 @@
     font-size: 11vw;
   }
 
-  .pair {
-    grid-template-columns: 1fr;
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px;
   }
 
-  .foot__next {
-    display: block;
-    margin-top: 18px;
-    text-align: left;
+  .next__img {
+    order: -1;
   }
 }

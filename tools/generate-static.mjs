@@ -1,11 +1,11 @@
 /**
  * Generates the files that are derived from content rather than authored: the portrait,
- * the social share card, favicons, sitemap.xml and robots.txt. Also copies the CV.
+ * the social share card, favicons, sitemap.xml and robots.txt.
  *
  * Run with `npm run static`; the build script runs it first, so a redeploy always ships a
  * sitemap matching the current project list.
  */
-import { writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -40,15 +40,6 @@ for (const [suffix, width] of [
     .toFile(join(assetsDir, 'img', `marko${suffix}.webp`));
 }
 
-// ── CV ───────────────────────────────────────────────────────────
-// The PDF is generated from cv/cv.html by `npm run cv`, which also drops a copy here. This
-// copy is the safety net for a clean checkout; it must read from cv/, not from anywhere
-// else, or a stale file silently overwrites the current one.
-await copyFile(
-  join(root, 'cv', 'Marko_Velimirovic_CV.pdf'),
-  join(assetsDir, 'Marko_Velimirovic_CV.pdf'),
-);
-
 // ── Social share card ────────────────────────────────────────────
 // 1200×630 is what LinkedIn, Slack and X crop to. Same ivory ground, same cobalt slash and
 // same wide mono as the page, so a shared link looks like the site it opens.
@@ -73,7 +64,7 @@ const card = `
   <rect x="0" y="556" width="1200" height="2" fill="${INK}"/>
   <rect x="0" y="558" width="1200" height="72" fill="${COBALT}"/>
   <text x="64" y="603" font-family="monospace" font-size="21" fill="${GROUND}"
-        letter-spacing="2">TWELVE PROJECTS, ONE THESIS</text>
+        letter-spacing="2">${projects.length} PROJECTS, ONE THESIS</text>
   <text x="1136" y="603" font-family="monospace" font-size="21" fill="${GROUND}"
         letter-spacing="2" text-anchor="end">VELIMIROVIC.GITHUB.IO</text>
 </svg>`;
@@ -123,5 +114,5 @@ await writeFile(
 );
 
 console.log(
-  `Wrote portrait, CV, og-card.png, 3 icons, sitemap.xml (${urls.length} urls) and robots.txt.`,
+  `Wrote portrait, og-card.png, 3 icons, sitemap.xml (${urls.length} urls) and robots.txt.`,
 );
